@@ -1,5 +1,12 @@
 {
   "objectif": 2500,
   "beneficiaire": "Mes parents",
-  "versements": []
+  "versements": [
+    {
+      "id": "mxpb7kdeozg",
+      "date": "2026-12-16",
+      "montant": 400,
+      "note": "salaire"
+    }
+  ]
 }
