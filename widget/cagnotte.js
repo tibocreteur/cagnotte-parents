@@ -4,7 +4,7 @@
 
 const USER = "tibocreteur";
 const REPO = "cagnotte-parents";
-const DATA_URL = `https://raw.githubusercontent.com/${USER}/${REPO}/main/data.json`;
+const DATA_URL = `https://api.github.com/repos/${USER}/${REPO}/contents/data.json`; // pas de cache de 5 min comme raw.githubusercontent.com
 const SITE_URL = `https://${USER}.github.io/${REPO}/`;
 
 const BG = new Color("#0f1318");
@@ -21,7 +21,8 @@ async function getData() {
   const fm = FileManager.local();
   const cache = fm.joinPath(fm.documentsDirectory(), "cagnotte-cache.json");
   try {
-    const req = new Request(DATA_URL + "?t=" + Date.now());
+    const req = new Request(DATA_URL);
+    req.headers = { Accept: "application/vnd.github.raw+json" };
     req.timeoutInterval = 15;
     const d = await req.loadJSON();
     fm.writeString(cache, JSON.stringify(d));
@@ -80,7 +81,7 @@ const family = config.widgetFamily || "medium";
 
 const w = new ListWidget();
 w.url = SITE_URL;
-w.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000);
+w.refreshAfterDate = new Date(Date.now() + 5 * 60 * 1000);
 
 if (family === "accessoryCircular") {
   w.addAccessoryWidgetBackground = true;

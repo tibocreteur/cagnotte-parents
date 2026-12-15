@@ -39,6 +39,11 @@
   .status.warn::before{background:transparent;border:2px solid var(--dim)}
   .link{background:none;border:0;color:var(--paper);font:inherit;cursor:pointer;padding:10px 4px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
 
+  .refresh{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:none;border:1.5px solid var(--line);color:var(--paper);cursor:pointer;transition:background .2s}
+  .refresh:hover{background:var(--line)}
+  .refresh.spin svg{animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
   /* Le chiffre qui se remplit */
   .hero{padding:clamp(28px,6vw,72px) 0 clamp(24px,5vw,56px)}
   .who{font:italic 400 clamp(1.3rem,3.2vw,1.9rem)/1.2 var(--serif);margin:0 0 4px;color:var(--dim)}
@@ -119,6 +124,7 @@
     <span class="brand">Cagnotte</span>
     <div class="tools">
       <span class="status" id="mode"></span>
+      <button class="refresh" id="refresh" type="button" aria-label="Actualiser" title="Actualiser"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button>
       <button class="link" id="openSettings" type="button">Réglages</button>
     </div>
   </header>
@@ -345,6 +351,11 @@ function openSettings(hint) {
   $("sHint").textContent = hint || "L'objectif et le nom sont enregistrés dans la cagnotte. Le jeton GitHub reste uniquement sur cet appareil.";
   $("settings").showModal();
 }
+$("refresh").onclick = async () => {
+  const b = $("refresh"); b.classList.add("spin"); msg();
+  try { await load(); render(); } catch (err) { msg(err.message); }
+  setTimeout(() => b.classList.remove("spin"), 500);
+};
 $("openSettings").onclick = () => openSettings();
 $("sCancel").onclick = () => $("settings").close();
 $("sSave").onclick = async () => {
