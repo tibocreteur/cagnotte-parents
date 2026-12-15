@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1318">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Cagnotte · Remboursement</title>
+<style>
+  :root{
+    --bg:#0f1318; --card:#171d25; --line:#252d38; --text:#eef2f6; --muted:#8b97a6;
+    --accent:#34d399; --accent-ink:#04261a; --danger:#f87171; --warn:#fbbf24;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  main{max-width:560px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 18px 60px}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  h1{font-size:1.05rem;font-weight:600;margin:0;letter-spacing:.01em}
+  h1 small{display:block;color:var(--muted);font-weight:400;font-size:.8rem}
+  .icon-btn{background:transparent;border:1px solid var(--line);color:var(--muted);width:40px;height:40px;
+    border-radius:12px;cursor:pointer;font-size:1.1rem}
+  .icon-btn:hover{color:var(--text);border-color:#3a4553}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+  .ring{position:relative;width:200px;height:200px;margin:4px 0 8px}
+  .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring circle{fill:none;stroke-width:14;stroke-linecap:round}
+  .ring .bg{stroke:var(--line)}
+  .ring .fg{stroke:var(--accent);stroke-dasharray:0 999;transition:stroke-dasharray .9s cubic-bezier(.2,.8,.2,1)}
+  .ring .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .pct{font-size:2.4rem;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .pct-sub{color:var(--muted);font-size:.8rem}
+  .amount{font-size:1.5rem;font-weight:650;font-variant-numeric:tabular-nums}
+  .amount span{color:var(--muted);font-weight:500}
+  .rest{color:var(--muted);font-size:.95rem}
+  .rest b{color:var(--text)}
+  .done{color:var(--accent);font-weight:600}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+  .stat b{display:block;font-size:1.05rem;font-variant-numeric:tabular-nums}
+  .stat span{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}
+  form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  form .full{grid-column:1/-1}
+  label{display:block;color:var(--muted);font-size:.78rem;margin-bottom:5px}
+  input{width:100%;background:#0f1318;color:var(--text);border:1px solid var(--line);border-radius:12px;
+    padding:12px 13px;font:inherit;outline:none}
+  input:focus{border-color:var(--accent)}
+  button.primary{width:100%;background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;
+    padding:13px;font:inherit;font-weight:650;cursor:pointer}
+  button.primary:active{transform:scale(.99)}
+  button.primary:disabled{opacity:.6;cursor:wait}
+  h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:26px 2px 10px;font-weight:600}
+  ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  li{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:12px 14px}
+  li .amt{font-weight:650;color:var(--accent);font-variant-numeric:tabular-nums;min-width:84px}
+  li .meta{flex:1;min-width:0}
+  li .meta div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  li .meta small{color:var(--muted)}
+  li button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:1.1rem;padding:6px}
+  li button:hover{color:var(--danger)}
+  .empty{color:var(--muted);text-align:center;padding:22px}
+  .badge{display:inline-block;font-size:.72rem;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+  .badge.ok{color:var(--accent);border-color:#1d5b45}
+  .badge.warn{color:var(--warn);border-color:#6b5316}
+  #msg{min-height:1.2em;margin-top:10px;font-size:.88rem;color:var(--danger);text-align:center}
+  dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px;width:min(440px,92vw)}
+  dialog::backdrop{background:rgba(0,0,0,.6)}
+  dialog h3{margin:0 0 4px}
+  dialog p{color:var(--muted);font-size:.85rem;margin:0 0 14px}
+  dialog .grid{display:grid;gap:12px}
+  dialog .row{display:flex;gap:10px;margin-top:16px}
+  dialog .row button{flex:1;padding:12px;border-radius:12px;font:inherit;cursor:pointer;border:1px solid var(--line);
+    background:transparent;color:var(--text)}
+  dialog .row button.primary{background:var(--accent);color:var(--accent-ink);border:0;font-weight:650}
+  hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Cagnotte remboursement<small id="who"></small></h1>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="badge" id="mode"></span>
+      <button class="icon-btn" id="openSettings" aria-label="Réglages">⚙</button>
+    </div>
+  </header>
+
+  <section class="card hero">
+    <div class="ring">
+      <svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="fg" cx="60" cy="60" r="52"/></svg>
+      <div class="center"><div class="pct" id="pct">0 %</div><div class="pct-sub">remboursé</div></div>
+    </div>
+    <div class="amount"><span id="total">0 €</span> <span>/ <span id="goal">2 000 €</span></span></div>
+    <div class="rest" id="rest"></div>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><b id="sCount">0</b><span>versements</span></div>
+    <div class="stat"><b id="sAvg">–</b><span>moyenne</span></div>
+    <div class="stat"><b id="sEta">–</b><span>fin estimée</span></div>
+  </div>
+
+  <h2>Ajouter un revenu</h2>
+  <section class="card">
+    <form id="addForm">
+      <div><label for="amount">Montant (€)</label><input id="amount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="150" required></div>
+      <div><label for="date">Date</label><input id="date" type="date" required></div>
+      <div class="full"><label for="note">Note (optionnel)</label><input id="note" type="text" maxlength="60" placeholder="Salaire, freelance, cadeau…"></div>
+      <div class="full"><button class="primary" id="addBtn" type="submit">Ajouter à la cagnotte</button></div>
+    </form>
+    <div id="msg"></div>
+  </section>
+
+  <h2>Historique</h2>
+  <ul id="list"></ul>
+</main>
+
+<dialog id="settings">
+  <h3>Réglages</h3>
+  <p>L'objectif et le nom sont enregistrés dans la cagnotte. Le jeton GitHub reste uniquement sur cet appareil.</p>
+  <div class="grid">
+    <div><label for="sName">Qui je rembourse</label><input id="sName" type="text" maxlength="40"></div>
+    <div><label for="sGoal">Montant à rembourser (€)</label><input id="sGoal" type="number" step="1" min="1"></div>
+  </div>
+  <hr>
+  <div class="grid">
+    <div><label for="sRepo">Dépôt GitHub (propriétaire/nom)</label><input id="sRepo" type="text" placeholder="tibocreteur/cagnotte-parents" autocapitalize="off" autocorrect="off"></div>
+    <div><label for="sToken">Jeton GitHub (fine-grained, Contents : lecture/écriture)</label><input id="sToken" type="password" placeholder="github_pat_…" autocomplete="off"></div>
+  </div>
+  <div class="row"><button id="sCancel" type="button">Fermer</button><button class="primary" id="sSave" type="button">Enregistrer</button></div>
+</dialog>
+
+<script>
+const DEFAULT = { objectif: 2000, beneficiaire: "Mes parents", versements: [] };
+const K_CFG = "cagnotte.config", K_LOCAL = "cagnotte.local";
+const $ = id => document.getElementById(id);
+
+let cfg = JSON.parse(localStorage.getItem(K_CFG) || "{}");
+let data = structuredClone(DEFAULT);
+let sha = null;
+let mode = "local"; // github | readonly | local
+
+/* ---------- utilitaires ---------- */
+const fmt = n => {
+  const s = (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, "").replace(".", ",");
+  return s.replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " €";
+};
+const todayISO = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const dateFR = iso => new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+const b64enc = s => btoa(unescape(encodeURIComponent(s)));
+const b64dec = s => decodeURIComponent(escape(atob(s.replace(/\n/g, ""))));
+const sum = d => d.versements.reduce((a, v) => a + v.montant, 0);
+
+function repoInfo() {
+  let repo = (cfg.repo || "").trim();
+  if (!repo && location.hostname.endsWith(".github.io")) {
+    repo = location.hostname.split(".")[0] + "/" + (location.pathname.split("/")[1] || "");
+  }
+  const [owner, name] = repo.split("/");
+  return owner && name ? { owner, name } : null;
+}
+
+/* ---------- stockage ---------- */
+const ghUrl = r => `https://api.github.com/repos/${r.owner}/${r.name}/contents/data.json`;
+const ghHeaders = () => ({ Authorization: "Bearer " + cfg.token, Accept: "application/vnd.github+json" });
+
+async function load() {
+  const r = repoInfo();
+  if (cfg.token && r) {
+    const res = await fetch(ghUrl(r) + "?t=" + Date.now(), { headers: ghHeaders(), cache: "no-store" });
+    if (!res.ok) throw new Error(res.status === 401 ? "Jeton GitHub invalide." : "Lecture GitHub impossible (" + res.status + ").");
+    const j = await res.json();
+    data = normalize(JSON.parse(b64dec(j.content)));
+    sha = j.sha; mode = "github";
+    return;
+  }
+  const isHosted = location.protocol.startsWith("http") && !["localhost", "127.0.0.1"].includes(location.hostname);
+  if (isHosted) {
+    try {
+      const res = await fetch("data.json?t=" + Date.now(), { cache: "no-store" });
+      if (res.ok) data = normalize(await res.json());
+    } catch {}
+    mode = "readonly";
+    return;
+  }
+  const local = localStorage.getItem(K_LOCAL);
+  if (local) data = normalize(JSON.parse(local));
+  else {
+    try { const res = await fetch("data.json", { cache: "no-store" }); if (res.ok) data = normalize(await res.json()); } catch {}
+  }
+  mode = "local";
+}
+
+function normalize(d) {
+  return {
+    objectif: Number(d.objectif) > 0 ? Number(d.objectif) : DEFAULT.objectif,
+    beneficiaire: d.beneficiaire || DEFAULT.beneficiaire,
+    versements: Array.isArray(d.versements) ? d.versements : [],
+  };
+}
+
+async function persist(next, message) {
+  if (mode === "github") {
+    const r = repoInfo();
+    const res = await fetch(ghUrl(r), {
+      method: "PUT", headers: ghHeaders(),
+      body: JSON.stringify({ message, content: b64enc(JSON.stringify(next, null, 2) + "\n"), sha }),
+    });
+    if (res.status === 409 || res.status === 422) { const e = new Error("conflict"); e.conflict = true; throw e; }
+    if (!res.ok) throw new Error("Écriture GitHub impossible (" + res.status + "). Vérifie le jeton (droit Contents : écriture).");
+    sha = (await res.json()).content.sha;
+  } else if (mode === "local") {
+    localStorage.setItem(K_LOCAL, JSON.stringify(next));
+  }
+  data = next;
+}
+
+// Recharge la dernière version, applique la modification, enregistre (1 retry si conflit)
+async function mutate(fn, message) {
+  if (mode === "readonly") { openSettings("Pour modifier la cagnotte depuis ce navigateur, ajoute ton jeton GitHub."); throw new Error("readonly"); }
+  for (let i = 0; i < 2; i++) {
+    if (mode === "github") await load();
+    const next = structuredClone(data);
+    fn(next);
+    try { await persist(next, message); return; }
+    catch (e) { if (!e.conflict || i === 1) throw e; }
+  }
+}
+
+/* ---------- affichage ---------- */
+function render() {
+  const total = sum(data), goal = data.objectif;
+  const pct = Math.min(100, (total / goal) * 100);
+  $("who").textContent = "Pour " + data.beneficiaire.toLowerCase().replace(/^mes /, "mes ");
+  $("total").textContent = fmt(total);
+  $("goal").textContent = fmt(goal);
+  $("pct").textContent = Math.floor(pct) + " %";
+  const C = 2 * Math.PI * 52;
+  $("fg").style.strokeDasharray = `${(pct / 100) * C} ${C}`;
+  $("rest").innerHTML = total >= goal
+    ? `<span class="done">Remboursé en entier 🎉</span>${total > goal ? " (+" + fmt(total - goal) + ")" : ""}`
+    : `Il reste <b>${fmt(goal - total)}</b> à rembourser`;
+
+  const v = [...data.versements].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+  $("sCount").textContent = v.length;
+  $("sAvg").textContent = v.length ? fmt(total / v.length) : "–";
+  $("sEta").textContent = eta(total, goal);
+
+  $("list").innerHTML = v.length ? "" : `<div class="empty">Aucun versement pour l'instant.</div>`;
+  for (const x of v) {
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="amt">+${fmt(x.montant)}</span><span class="meta"><div></div><small>${dateFR(x.date)}</small></span><button title="Supprimer" aria-label="Supprimer">✕</button>`;
+    li.querySelector(".meta div").textContent = x.note || "Revenu";
+    li.querySelector("button").onclick = () => removeEntry(x.id);
+    $("list").appendChild(li);
+  }
+
+  const b = $("mode");
+  b.className = "badge " + (mode === "github" ? "ok" : "warn");
+  b.textContent = mode === "github" ? "● synchronisé" : mode === "readonly" ? "lecture seule" : "mode local";
+}
+
+function eta(total, goal) {
+  if (total >= goal) return "✓";
+  const v = data.versements;
+  if (v.length < 2) return "–";
+  const first = new Date(v.reduce((m, x) => x.date < m ? x.date : m, v[0].date) + "T12:00:00");
+  const days = Math.max(14, (Date.now() - first) / 864e5);
+  const perDay = total / days;
+  if (perDay <= 0) return "–";
+  const d = new Date(Date.now() + ((goal - total) / perDay) * 864e5);
+  return d.toLocaleDateString("fr-FR", { month: "short", year: "numeric" });
+}
+
+/* ---------- actions ---------- */
+const msg = t => { $("msg").textContent = t || ""; };
+
+$("addForm").addEventListener("submit", async e => {
+  e.preventDefault(); msg();
+  const montant = Math.round(parseFloat($("amount").value.replace(",", ".")) * 100) / 100;
+  if (!(montant > 0)) return msg("Montant invalide.");
+  const entry = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), date: $("date").value, montant, note: $("note").value.trim() };
+  const btn = $("addBtn"); btn.disabled = true; btn.textContent = "Enregistrement…";
+  try {
+    await mutate(d => d.versements.push(entry), `+${montant} € ${entry.note}`.trim());
+    $("amount").value = ""; $("note").value = "";
+    render();
+  } catch (err) { if (err.message !== "readonly") msg(err.message); }
+  btn.disabled = false; btn.textContent = "Ajouter à la cagnotte";
+});
+
+async function removeEntry(id) {
+  if (!confirm("Supprimer ce versement ?")) return;
+  try { await mutate(d => { d.versements = d.versements.filter(x => x.id !== id); }, "Suppression d'un versement"); render(); }
+  catch (err) { if (err.message !== "readonly") msg(err.message); }
+}
+
+function openSettings(hint) {
+  $("sName").value = data.beneficiaire; $("sGoal").value = data.objectif;
+  $("sRepo").value = cfg.repo || (repoInfo() ? repoInfo().owner + "/" + repoInfo().name : "");
+  $("sToken").value = cfg.token || "";
+  $("settings").querySelector("p").textContent = hint ||
+    "L'objectif et le nom sont enregistrés dans la cagnotte. Le jeton GitHub reste uniquement sur cet appareil.";
+  $("settings").showModal();
+}
+$("openSettings").onclick = () => openSettings();
+$("sCancel").onclick = () => $("settings").close();
+$("sSave").onclick = async () => {
+  cfg = { repo: $("sRepo").value.trim(), token: $("sToken").value.trim() };
+  localStorage.setItem(K_CFG, JSON.stringify(cfg));
+  const name = $("sName").value.trim() || DEFAULT.beneficiaire, goal = parseFloat($("sGoal").value) || DEFAULT.objectif;
+  try {
+    await load();
+    if (name !== data.beneficiaire || goal !== data.objectif)
+      await mutate(d => { d.beneficiaire = name; d.objectif = goal; }, "Mise à jour des réglages");
+    $("settings").close(); msg(); render();
+  } catch (err) { $("settings").close(); msg(err.message); render(); }
+};
+
+(async () => {
+  $("date").value = todayISO();
+  try { await load(); } catch (err) { msg(err.message); }
+  render();
+})();
+</script>
+</body>
+</html>
