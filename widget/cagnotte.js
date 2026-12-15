@@ -11,6 +11,8 @@ const BG = new Color("#0f1318");
 const CARD = new Color("#252d38");
 const ACCENT = new Color("#34d399");
 const MUTED = new Color("#8b97a6");
+const RED = new Color("#ff5a47"); // ce qu'il reste à rembourser
+const SAGE = new Color("#8fb5a0"); // ce qui est déjà remboursé (gris-vert)
 
 const fmt = n => {
   const s = (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, "").replace(".", ",");
@@ -68,7 +70,7 @@ function barImage(pct, w, h) {
     dc.addPath(p); dc.setFillColor(col); dc.fillPath();
   };
   rr(0, w, CARD);
-  if (pct > 0) rr(0, Math.max(h, w * pct), ACCENT);
+  if (pct > 0) rr(0, Math.max(h, w * pct), SAGE);
   return dc.getImage();
 }
 
@@ -103,38 +105,38 @@ if (family === "accessoryCircular") {
   w.setPadding(16, 16, 16, 16);
 
   if (family === "small") {
-    const t = w.addText("REMBOURSEMENT");
+    const t = w.addText("IL ME RESTE");
     t.font = Font.semiboldSystemFont(10); t.textColor = MUTED;
     w.addSpacer(6);
     const row = w.addStack(); row.centerAlignContent();
-    const img = row.addImage(ringImage(pct, 200, 22, ACCENT));
+    const img = row.addImage(ringImage(pct, 200, 22, SAGE));
     img.imageSize = new Size(58, 58);
     row.addSpacer(8);
     const p = row.addText(Math.floor(pct * 100) + "%");
-    p.font = Font.boldSystemFont(22); p.textColor = Color.white();
+    p.font = Font.boldSystemFont(22); p.textColor = SAGE;
     w.addSpacer();
-    const a = w.addText(fmt(total));
-    a.font = Font.boldSystemFont(20); a.textColor = Color.white();
-    const r = w.addText(reste > 0 ? `reste ${fmt(reste)}` : "Remboursé 🎉");
-    r.font = Font.systemFont(12); r.textColor = reste > 0 ? MUTED : ACCENT;
+    const a = w.addText(fmt(reste));
+    a.font = Font.boldSystemFont(24); a.textColor = reste > 0 ? RED : ACCENT; a.minimumScaleFactor = 0.6;
+    const r = w.addText(reste > 0 ? `${fmt(total)} remboursés` : "Remboursé 🎉");
+    r.font = Font.systemFont(12); r.textColor = SAGE;
   } else {
     const head = w.addStack(); head.centerAlignContent();
     const t = head.addText(("Pour " + (data.beneficiaire || "mes parents")).toUpperCase());
     t.font = Font.semiboldSystemFont(11); t.textColor = MUTED;
     head.addSpacer();
-    const p = head.addText(Math.floor(pct * 100) + "%");
-    p.font = Font.boldSystemFont(14); p.textColor = ACCENT;
+    const p = head.addText(Math.floor(pct * 100) + "% remboursé");
+    p.font = Font.boldSystemFont(13); p.textColor = SAGE;
     w.addSpacer();
-    const a = w.addText(fmt(total));
-    a.font = Font.boldSystemFont(34); a.textColor = Color.white();
-    const g = w.addText(`sur ${fmt(goal)}`);
+    const a = w.addText(fmt(reste));
+    a.font = Font.boldSystemFont(38); a.textColor = reste > 0 ? RED : ACCENT; a.minimumScaleFactor = 0.6;
+    const g = w.addText(reste > 0 ? "à rembourser" : "Remboursé en entier 🎉");
     g.font = Font.systemFont(13); g.textColor = MUTED;
     w.addSpacer(10);
     const b = w.addImage(barImage(pct, 600, 20));
     b.imageSize = new Size(300, 10);
     w.addSpacer(8);
-    const r = w.addText(reste > 0 ? `Il reste ${fmt(reste)} à rembourser` : "Remboursé en entier 🎉");
-    r.font = Font.mediumSystemFont(12); r.textColor = reste > 0 ? MUTED : ACCENT;
+    const r = w.addText(`${fmt(total)} déjà remboursés sur ${fmt(goal)}`);
+    r.font = Font.mediumSystemFont(12); r.textColor = SAGE;
   }
 }
 
