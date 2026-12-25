@@ -7,6 +7,12 @@
       "date": "2026-12-16",
       "montant": 200,
       "note": "Salaires"
+    },
+    {
+      "id": "my2d0elwvrd",
+      "date": "2026-12-25",
+      "montant": 180,
+      "note": "Cadeau"
     }
   ]
 }
