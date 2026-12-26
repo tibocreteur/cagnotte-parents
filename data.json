@@ -19,6 +19,12 @@
       "date": "2026-12-25",
       "montant": 24,
       "note": "Cadeau"
+    },
+    {
+      "id": "my4g10wkf98",
+      "date": "2026-12-26",
+      "montant": 250,
+      "note": "Salaire"
     }
   ]
 }
